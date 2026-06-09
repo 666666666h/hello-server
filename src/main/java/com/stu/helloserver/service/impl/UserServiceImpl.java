@@ -10,6 +10,7 @@ import com.stu.helloserver.entity.User;
 import com.stu.helloserver.entity.UserInfo;
 import com.stu.helloserver.mapper.UserInfoMapper;
 import com.stu.helloserver.mapper.UserMapper;
+import com.stu.helloserver.security.JwtUtil;
 import com.stu.helloserver.service.UserService;
 import com.stu.helloserver.vo.UserDetailVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private StringRedisTemplate redisTemplate;   // Redis 操作模板
+
+    @Autowired
+    private JwtUtil jwtUtil;                     // JWT 工具类（新增）
 
     private static final String CACHE_KEY_PREFIX = "user:detail:";
 
@@ -73,9 +77,9 @@ public class UserServiceImpl implements UserService {
             return Result.error(ResultCode.PASSWORD_ERROR);
         }
 
-        // 4. 登录成功，生成模拟 Token
-        String token = java.util.UUID.randomUUID().toString();
-        return Result.success(token);
+        // 4. 登录成功，生成 JWT 令牌
+        String jwt = jwtUtil.generateToken(userDTO.getUsername());
+        return Result.success(jwt);
     }
 
     // ==================== 根据ID查询用户（单表） ====================
